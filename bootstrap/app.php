@@ -9,6 +9,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -25,6 +26,10 @@ return Application::configure(basePath: dirname(__DIR__))
             'password.confirm' => RequirePasswordIfSet::class,
             'api.key' => RequireApiKey::class,
         ]);
+
+        // Laravel ordena el throttle por prioridad y lo correría antes de saber qué
+        // clave entró: limitaría por IP en vez de por clave.
+        $middleware->prependToPriorityList(before: ThrottleRequests::class, prepend: RequireApiKey::class);
 
         $middleware->web(append: [
             HandleAppearance::class,

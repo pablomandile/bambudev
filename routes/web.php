@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\ApiKeyController;
 use App\Http\Controllers\Admin\MicroAppController;
 use App\Http\Controllers\AppLaunchController;
 use App\Http\Controllers\Auth\GoogleController;
@@ -38,6 +39,10 @@ Route::middleware(['auth', 'verified', 'can:admin'])->prefix('admin')->name('adm
     Route::delete('apps/{microApp}', [MicroAppController::class, 'destroy'])->name('apps.destroy');
     Route::patch('apps/{microApp}/visibilidad', [MicroAppController::class, 'visibility'])->name('apps.visibility');
     Route::patch('apps/{microApp}/mover', [MicroAppController::class, 'move'])->name('apps.move');
+
+    Route::get('api', [ApiKeyController::class, 'index'])->name('api-keys.index');
+    Route::post('api/claves', [ApiKeyController::class, 'store'])->name('api-keys.store');
+    Route::patch('api/claves/{apiKey}/revocar', [ApiKeyController::class, 'revoke'])->name('api-keys.revoke');
 });
 
 require __DIR__.'/settings.php';

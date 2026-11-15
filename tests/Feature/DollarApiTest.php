@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\ApiKey;
 use App\Models\DollarRate;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
@@ -13,20 +14,20 @@ class DollarApiTest extends TestCase
 {
     use FakesDollarSources, RefreshDatabase;
 
-    private const KEY = 'clave-de-prueba-de-mibilletera-0123456789';
+    private string $key;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        config(['bambudev.api.keys' => [self::KEY => 'mibilletera']]);
         // Viernes 13/11/2026 a las 18 en Buenos Aires.
         $this->travelTo(Carbon::parse('2026-11-13 18:00', 'America/Argentina/Buenos_Aires'));
+        [, $this->key] = ApiKey::generate('mibilletera');
     }
 
-    private function api(string $uri): TestResponse
+    private function api(string $uri, ?string $key = null): TestResponse
     {
-        return $this->getJson("/api/v1/{$uri}", ['X-Api-Key' => self::KEY]);
+        return $this->getJson("/api/v1/{$uri}", ['X-Api-Key' => $key ?? $this->key]);
     }
 
     private function record(string $type, string $date, float $sell): DollarRate
@@ -51,25 +52,44 @@ class DollarApiTest extends TestCase
 
     public function test_it_rejects_a_wrong_key()
     {
-        $this->getJson('/api/v1/dolares', ['X-Api-Key' => 'otra-clave-que-no-existe-0123456789'])
-            ->assertUnauthorized();
+        $this->api('dolares', 'bd_otra-clave-que-no-existe-0123456789')->assertUnauthorized();
     }
 
-    public function test_without_configured_keys_everything_is_rejected()
+    public function test_a_revoked_key_is_rejected_at_once()
     {
-        config(['bambudev.api.keys' => []]);
+        $this->record('blue', '2026-11-12', 1570);
+        $this->api('dolares/blue/2026-11-12')->assertOk();
 
-        $this->api('dolares')->assertUnauthorized();
+        ApiKey::findActive($this->key)->revoke();
+
+        $this->api('dolares/blue/2026-11-12')->assertUnauthorized();
     }
 
-    public function test_keys_are_read_from_the_env_as_app_and_key_pairs()
+    public function test_the_last_use_is_noted_without_writing_on_every_request()
     {
-        putenv('API_KEYS=mibilletera:'.self::KEY.', corta:abc, rota');
-        $config = require config_path('bambudev.php');
-        putenv('API_KEYS');
+        $this->record('blue', '2026-11-12', 1570);
 
-        // La clave corta (menos de 20 caracteres) y la que no tiene app se descartan.
-        $this->assertSame([self::KEY => 'mibilletera'], $config['api']['keys']);
+        $this->api('dolares/blue/2026-11-12')->assertOk();
+        $first = ApiKey::sole()->last_used_at;
+        $this->assertNotNull($first);
+
+        $this->travel(30)->seconds();
+        $this->api('dolares/blue/2026-11-12')->assertOk();
+        $this->assertEquals($first, ApiKey::sole()->last_used_at);
+
+        $this->travel(31)->seconds();
+        $this->api('dolares/blue/2026-11-12')->assertOk();
+        $this->assertTrue(ApiKey::sole()->last_used_at->greaterThan($first));
+    }
+
+    public function test_only_the_hash_of_the_key_is_stored()
+    {
+        $stored = ApiKey::sole();
+
+        $this->assertStringStartsWith('bd_', $this->key);
+        $this->assertSame(hash('sha256', $this->key), $stored->key_hash);
+        $this->assertSame(substr($this->key, -4), $stored->last_four);
+        $this->assertDatabaseMissing('api_keys', ['key_hash' => $this->key]);
     }
 
     // — Valor actual —
@@ -211,13 +231,17 @@ class DollarApiTest extends TestCase
 
     // — Límite —
 
-    public function test_each_app_has_a_limit_per_minute()
+    public function test_each_key_has_its_own_limit_per_minute()
     {
         config(['bambudev.api.per_minute' => 2]);
         $this->record('blue', '2026-11-12', 1570);
+        [, $other] = ApiKey::generate('agendaflex');
 
         $this->api('dolares/blue/2026-11-12')->assertOk();
         $this->api('dolares/blue/2026-11-12')->assertOk();
         $this->api('dolares/blue/2026-11-12')->assertTooManyRequests();
+
+        // La otra app no paga el exceso de la primera.
+        $this->api('dolares/blue/2026-11-12', $other)->assertOk();
     }
 }

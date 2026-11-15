@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, router, useForm } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
+import AdminTabs from '@/components/AdminTabs.vue';
 import AppTile from '@/components/AppTile.vue';
 import InputError from '@/components/InputError.vue';
 import { useAppearance } from '@/composables/useAppearance';
@@ -193,6 +194,8 @@ const submit = () => {
                 de la lista es el orden de los iconos.
             </p>
         </div>
+
+        <AdminTabs />
 
         <div class="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_380px]">
             <table class="table max-md:hidden">

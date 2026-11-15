@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Http\Middleware\RequireApiKey;
+use App\Models\ApiKey;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -34,9 +35,13 @@ class AppServiceProvider extends ServiceProvider
 
         Gate::define('admin', fn (User $user): bool => (bool) $user->is_admin);
 
-        // La API propia: un tope por app (cada una tiene su clave), no por IP.
-        RateLimiter::for('api', fn (Request $request) => Limit::perMinute(Config::integer('bambudev.api.per_minute'))
-            ->by((string) ($request->attributes->get(RequireApiKey::APP_ATTRIBUTE) ?? $request->ip())));
+        // La API propia: un tope por clave, no por IP.
+        RateLimiter::for('api', function (Request $request) {
+            $key = $request->attributes->get(RequireApiKey::KEY_ATTRIBUTE);
+
+            return Limit::perMinute(Config::integer('bambudev.api.per_minute'))
+                ->by($key instanceof ApiKey ? "key:{$key->id}" : "ip:{$request->ip()}");
+        });
     }
 
     /**
