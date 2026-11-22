@@ -12,6 +12,7 @@ const WALLPAPER_KEY = 'bambudev.wallpaper';
 const GENERIC_ICONS_KEY = 'bambudev.genericIcons';
 const HOME_HIDDEN_KEY = 'bambudev.homeHidden';
 const MAX_RECENTS = 4;
+const DEFAULT_WALLPAPER: Wallpaper = 'esterilla';
 
 const readLocal = <T>(key: string, fallback: T): T => {
     try {
@@ -33,7 +34,7 @@ const writeLocal = (key: string, value: unknown) => {
 
 // Estado compartido entre páginas: los invitados guardan todo en el navegador.
 const guestRecents = ref<string[]>([]);
-const guestWallpaper = ref<Wallpaper>('bosque');
+const guestWallpaper = ref<Wallpaper>(DEFAULT_WALLPAPER);
 const guestGenericIcons = ref(true);
 const guestHomeHidden = ref<string[]>([]);
 // Cambios ya mostrados pero que el servidor todavía no confirmó.
@@ -53,7 +54,10 @@ export function usePortal() {
     if (!hydrated && typeof window !== 'undefined') {
         hydrated = true;
         guestRecents.value = readLocal<string[]>(RECENTS_KEY, []);
-        guestWallpaper.value = readLocal<Wallpaper>(WALLPAPER_KEY, 'bosque');
+        guestWallpaper.value = readLocal<Wallpaper>(
+            WALLPAPER_KEY,
+            DEFAULT_WALLPAPER,
+        );
         guestGenericIcons.value = readLocal<boolean>(GENERIC_ICONS_KEY, true);
         guestHomeHidden.value = readLocal<string[]>(HOME_HIDDEN_KEY, []);
     }
@@ -67,7 +71,9 @@ export function usePortal() {
     const wallpaper = computed<Wallpaper>(() =>
         isGuest.value
             ? guestWallpaper.value
-            : (pendingWallpaper.value ?? page.props.wallpaper ?? 'bosque'),
+            : (pendingWallpaper.value ??
+              page.props.wallpaper ??
+              DEFAULT_WALLPAPER),
     );
 
     function setWallpaper(value: Wallpaper) {

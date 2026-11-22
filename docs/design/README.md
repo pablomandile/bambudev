@@ -81,7 +81,7 @@ Para verlo, abrir `bambudev.dc.html` en un navegador servido por HTTP local (p. 
 ## State Management
 
 - `apps[]`: `{ id, name, cat, icon, hue, tags, desc, visible, order }`. Debe persistirse en un backend; el admin hace CRUD sobre esta lista.
-- Preferencias por usuario (localStorage o perfil): `wallpaper` (default `bosque`), `theme`, `recent[]`, nombre del usuario para el saludo.
+- Preferencias por usuario (localStorage o perfil): `wallpaper` (default `esterilla`), `theme`, `recent[]`, nombre del usuario para el saludo.
 - UI: `tab` (idealmente una ruta: `/`, `/herramientas`, `/acerca`, `/ayuda`, `/admin`), `query`, `page`, `openId`, `cat`, `toolQuery`.
 - Las apps por página dependen del layout: launcher 12, escritorio 16, portada 12.
 
