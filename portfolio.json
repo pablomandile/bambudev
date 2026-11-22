@@ -1,0 +1,27 @@
+{
+    "slug": "bambudev",
+    "title": "bambudev",
+    "description": {
+        "es": "Una sola puerta de entrada a un conjunto de micro apps para la vida diaria: los gastos, la salud, el alquiler, la mascota, las películas, la agenda. El Inicio funciona como el escritorio de un sistema operativo, con la hora, un saludo, un buscador que entiende «pelis» por Movieboxd, atajos de teclado y páginas de íconos que se deslizan con el dedo. Cada app puede vivir dentro del portal o en su propio sitio, y desde el área de administración se publican, se reordenan y se ocultan con vista previa en vivo. Tiene cuentas con verificación en dos pasos y llaves de acceso, tema claro y oscuro, fondos a elección y preferencias que viajan con la cuenta.",
+        "en": "A single front door to a set of micro apps for everyday life: expenses, health, rent, pets, movies, scheduling. The Home screen works like an operating system desktop, with the time, a greeting, a search box that knows «pelis» means Movieboxd, keyboard shortcuts and swipeable pages of icons. Each app can live inside the portal or on its own site, and the admin area lets you publish, reorder and hide them with a live preview. It has accounts with two-factor authentication and passkeys, light and dark themes, a choice of wallpapers and preferences that follow you across devices."
+    },
+    "repo_url": "https://github.com/pablomandile/bambudev",
+    "technologies": ["Laravel", "PHP", "Vue.js", "Tailwind CSS", "MySQL", "PWA", "Claude Code"],
+    "logo": "public/icons/icon-512.png",
+    "demo": {
+        "url": "https://bambudev.com.ar",
+        "login_path": "/login",
+        "demo_button": null,
+        "email": null,
+        "password": null,
+        "expect": "bambudev"
+    },
+    "screenshots": [
+        { "name": "inicio", "path": "/" },
+        { "name": "herramientas", "path": "/herramientas" },
+        { "name": "acerca", "path": "/acerca" },
+        { "name": "ayuda", "path": "/ayuda" }
+    ],
+    "mobile": true,
+    "ocultar": []
+}
