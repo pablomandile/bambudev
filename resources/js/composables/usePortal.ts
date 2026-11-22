@@ -102,7 +102,7 @@ export function usePortal() {
     const genericIcons = computed<boolean>(() =>
         isGuest.value
             ? guestGenericIcons.value
-            : (page.props.genericIcons ?? true),
+            : (page.props.genericIcons ?? false),
     );
 
     function setGenericIcons(value: boolean) {
