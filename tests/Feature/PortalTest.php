@@ -13,19 +13,21 @@ class PortalTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_guests_see_the_launcher_with_visible_apps_in_order()
+    public function test_guests_see_the_launcher_with_visible_apps_in_alphabetical_order()
     {
-        $second = MicroApp::factory()->create(['name' => 'Segunda', 'sort_order' => 2]);
-        $first = MicroApp::factory()->create(['name' => 'Primera', 'sort_order' => 1]);
-        MicroApp::factory()->hidden()->create(['sort_order' => 3]);
+        $zeta = MicroApp::factory()->create(['name' => 'Zeta', 'sort_order' => 1]);
+        $album = MicroApp::factory()->create(['name' => 'Álbum', 'sort_order' => 2]);
+        $bitacora = MicroApp::factory()->create(['name' => 'bitácora', 'sort_order' => 3]);
+        MicroApp::factory()->hidden()->create(['name' => 'Aaa', 'sort_order' => 4]);
 
         $this->get(route('home'))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Home')
-                ->has('apps', 2)
-                ->where('apps.0.id', $first->slug)
-                ->where('apps.1.id', $second->slug)
+                ->has('apps', 3)
+                ->where('apps.0.id', $album->slug)
+                ->where('apps.1.id', $bitacora->slug)
+                ->where('apps.2.id', $zeta->slug)
                 ->where('auth.user', null)
                 ->where('recents', null)
             );
