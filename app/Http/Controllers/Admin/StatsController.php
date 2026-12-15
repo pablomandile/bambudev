@@ -28,6 +28,13 @@ class StatsController extends Controller
 
     private const TIMEZONE = 'America/Argentina/Buenos_Aires';
 
+    /**
+     * Corrimiento de esa zona en minutos, como texto para que el SQL sea literal.
+     * Argentina está en UTC-3 fijo, sin horario de verano desde 2009; si eso
+     * cambia, falla AdminStatsTest::test_the_offset_matches_the_timezone.
+     */
+    public const UTC_OFFSET_MINUTES = '-180';
+
     public function __invoke(Request $request): Response
     {
         $data = $request->validate([
@@ -55,16 +62,14 @@ class StatsController extends Controller
      */
     private function totals(CarbonImmutable $since): array
     {
-        $opens = AppOpen::where('opened_at', '>=', $since)
-            ->selectRaw('count(*) as opens, count(user_id) as user_opens, count(distinct user_id) as active_users')
-            ->first();
+        $inPeriod = fn () => AppOpen::where('opened_at', '>=', $since);
 
         return [
             'users' => User::count(),
             'newUsers' => User::where('created_at', '>=', $since)->count(),
-            'activeUsers' => (int) $opens->active_users,
-            'opens' => (int) $opens->opens,
-            'guestOpens' => (int) $opens->opens - (int) $opens->user_opens,
+            'activeUsers' => $inPeriod()->distinct()->count('user_id'),
+            'opens' => $inPeriod()->count(),
+            'guestOpens' => $inPeriod()->whereNull('user_id')->count(),
         ];
     }
 
@@ -124,7 +129,7 @@ class StatsController extends Controller
             ->groupBy('micro_app_id')
             ->pluck('last_opened_at', 'micro_app_id');
 
-        return MicroApp::ordered()
+        return array_values(MicroApp::ordered()
             ->get()
             ->map(fn (MicroApp $app) => [
                 'id' => $app->slug,
@@ -140,8 +145,7 @@ class StatsController extends Controller
                 'lastOpenedAt' => $this->iso($lastOpened[$app->id] ?? null),
             ])
             ->sortBy([['opens', 'desc'], ['name', 'asc']])
-            ->values()
-            ->all();
+            ->all());
     }
 
     /**
@@ -182,11 +186,14 @@ class StatsController extends Controller
 
     /**
      * Expresión SQL con la fecha argentina (Y-m-d) de una columna guardada en UTC.
-     * Argentina no tiene horario de verano, pero el corrimiento se calcula igual.
+     * Todo es literal (la columna y el corrimiento): nada del request llega al SQL.
+     *
+     * @param  'opened_at'|'created_at'  $column
+     * @return literal-string
      */
     private function localDate(string $column): string
     {
-        $minutes = (int) CarbonImmutable::now(self::TIMEZONE)->utcOffset();
+        $minutes = self::UTC_OFFSET_MINUTES;
 
         return match (DB::connection()->getDriverName()) {
             'sqlite' => "date({$column}, '{$minutes} minutes')",

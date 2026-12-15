@@ -40,8 +40,10 @@ class AdminOnlyAppsTest extends TestCase
 
     public function test_admins_see_admin_only_apps()
     {
-        MicroApp::factory()->create();
-        MicroApp::factory()->adminOnly()->create();
+        // Nombres fijos: el Inicio ordena por nombre, y con los de la factory la
+        // de solo admins caía primera o segunda según la suerte.
+        MicroApp::factory()->create(['name' => 'Agenda']);
+        MicroApp::factory()->adminOnly()->create(['name' => 'Zeta']);
         $admin = $this->admin();
 
         foreach (['home', 'tools'] as $route) {

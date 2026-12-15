@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\Admin\StatsController;
 use App\Models\AppOpen;
 use App\Models\MicroApp;
 use App\Models\User;
@@ -159,6 +160,17 @@ class AdminStatsTest extends TestCase
         $this->actingAs($this->admin())
             ->get(route('admin.stats.index', ['dias' => 365]))
             ->assertSessionHasErrors('dias');
+    }
+
+    public function test_the_offset_matches_the_timezone()
+    {
+        foreach (['2026-01-15', '2026-07-15', now()->toDateString()] as $day) {
+            $this->assertSame(
+                (int) StatsController::UTC_OFFSET_MINUTES,
+                (int) CarbonImmutable::parse($day, 'America/Argentina/Buenos_Aires')->utcOffset(),
+                "El corrimiento de Argentina ya no es el de StatsController ({$day}).",
+            );
+        }
     }
 
     public function test_deleting_a_user_keeps_their_opens_as_anonymous()

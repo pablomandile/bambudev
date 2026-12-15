@@ -6,7 +6,15 @@
         "en": "A single front door to a set of micro apps for everyday life: expenses, health, rent, pets, movies, scheduling. The Home screen works like an operating system desktop, with the time, a greeting, a search box that knows «pelis» means Movieboxd, keyboard shortcuts and swipeable pages of icons. Each app can live inside the portal or on its own site, and the admin area lets you publish, reorder and hide them with a live preview. It has accounts with two-factor authentication and passkeys, light and dark themes, a choice of wallpapers and preferences that follow you across devices."
     },
     "repo_url": "https://github.com/pablomandile/bambudev",
-    "technologies": ["Laravel", "PHP", "Vue.js", "Tailwind CSS", "MySQL", "PWA", "Claude Code"],
+    "technologies": [
+        "Laravel",
+        "PHP",
+        "Vue.js",
+        "Tailwind CSS",
+        "MySQL",
+        "PWA",
+        "Claude Code"
+    ],
     "logo": "public/icons/icon-512.png",
     "demo": {
         "url": "https://bambudev.com.ar",
