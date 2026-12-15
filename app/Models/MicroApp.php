@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -172,6 +173,25 @@ class MicroApp extends Model
         if ($old) {
             Storage::disk('public')->delete($old);
         }
+    }
+
+    /**
+     * @return HasMany<AppOpen, $this>
+     */
+    public function opens(): HasMany
+    {
+        return $this->hasMany(AppOpen::class);
+    }
+
+    /**
+     * Anota que alguien abrió la app: suma al historial de las estadísticas y,
+     * si hay sesión, la pone primera en sus recientes.
+     */
+    public function recordOpen(?User $user): void
+    {
+        $this->opens()->create(['user_id' => $user?->id, 'opened_at' => now()]);
+
+        $user?->touchRecentApp($this);
     }
 
     /**

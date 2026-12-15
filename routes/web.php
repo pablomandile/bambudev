@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\ApiKeyController;
 use App\Http\Controllers\Admin\MicroAppController;
+use App\Http\Controllers\Admin\StatsController;
 use App\Http\Controllers\AppLaunchController;
 use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\ContactController;
@@ -17,6 +18,8 @@ Route::get('ayuda', [ContactController::class, 'show'])->name('help');
 Route::post('ayuda', [ContactController::class, 'store'])->middleware('throttle:5,1')->name('help.store');
 
 Route::post('apps/{microApp}/abrir', AppLaunchController::class)->name('apps.open');
+// Acepta invitados: sus aperturas en pestaña nueva también cuentan en las estadísticas.
+Route::post('apps/{microApp}/reciente', [AppLaunchController::class, 'remember'])->middleware('throttle:60,1')->name('apps.remember');
 
 // Ingreso con Google. `guest`: con la sesión abierta, rehacer el flujo solo
 // cambiaría de cuenta sin cerrar la anterior.
@@ -28,7 +31,6 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::patch('preferencias', [PreferenceController::class, 'update'])->name('preferences.update');
     Route::patch('inicio/{microApp}', [PreferenceController::class, 'home'])->name('preferences.home');
-    Route::post('apps/{microApp}/reciente', [AppLaunchController::class, 'remember'])->name('apps.remember');
 });
 
 Route::middleware(['auth', 'verified', 'can:admin'])->prefix('admin')->name('admin.')->group(function () {
@@ -43,6 +45,8 @@ Route::middleware(['auth', 'verified', 'can:admin'])->prefix('admin')->name('adm
     Route::get('api', [ApiKeyController::class, 'index'])->name('api-keys.index');
     Route::post('api/claves', [ApiKeyController::class, 'store'])->name('api-keys.store');
     Route::patch('api/claves/{apiKey}/revocar', [ApiKeyController::class, 'revoke'])->name('api-keys.revoke');
+
+    Route::get('estadisticas', StatsController::class)->name('stats.index');
 });
 
 require __DIR__.'/settings.php';

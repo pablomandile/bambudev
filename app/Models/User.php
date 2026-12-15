@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\Contracts\PasskeyUser;
@@ -64,6 +65,16 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         return $this->belongsToMany(MicroApp::class, 'app_user_recents')
             ->withPivot('opened_at')
             ->orderByPivot('opened_at', 'desc');
+    }
+
+    /**
+     * Cada vez que abrió una app (para las estadísticas de Admin).
+     *
+     * @return HasMany<AppOpen, $this>
+     */
+    public function opens(): HasMany
+    {
+        return $this->hasMany(AppOpen::class);
     }
 
     public function touchRecentApp(MicroApp $app): void

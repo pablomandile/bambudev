@@ -99,11 +99,16 @@ class PortalTest extends TestCase
         $this->post(route('apps.remember', $hidden))->assertNotFound();
     }
 
-    public function test_guests_keep_their_recents_in_the_browser_when_opening_in_a_new_tab()
+    public function test_guests_opening_in_a_new_tab_count_in_the_stats_but_keep_their_recents_in_the_browser()
     {
-        $app = MicroApp::factory()->create();
+        $app = MicroApp::factory()->create(['target' => 'https://agendaflex.example']);
 
-        $this->post(route('apps.remember', $app))->assertRedirect(route('login'));
+        $this->from(route('home'))
+            ->post(route('apps.remember', $app))
+            ->assertRedirect(route('home'));
+
+        $this->assertDatabaseHas('app_opens', ['micro_app_id' => $app->id, 'user_id' => null]);
+        $this->assertDatabaseCount('app_user_recents', 0);
     }
 
     public function test_users_can_choose_how_apps_open()

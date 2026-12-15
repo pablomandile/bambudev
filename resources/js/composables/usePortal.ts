@@ -227,10 +227,10 @@ export function usePortal() {
         // trata como popup y lo bloquea.
         window.open(app.target, '_blank', 'noopener');
 
+        // Los invitados guardan sus recientes en el navegador, pero el POST va
+        // igual: anota la apertura para las estadísticas de Admin.
         if (isGuest.value) {
             rememberGuestRecent(app.id);
-
-            return;
         }
 
         router.post(

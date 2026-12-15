@@ -3,12 +3,14 @@ import { Link } from '@inertiajs/vue3';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { index as apiKeys } from '@/routes/admin/api-keys';
 import { index as apps } from '@/routes/admin/apps';
+import { index as stats } from '@/routes/admin/stats';
 
 const { isCurrentUrl } = useCurrentUrl();
 
 const tabs = [
     { label: 'Tus apps', icon: 'ph-squares-four', href: apps() },
     { label: 'Claves de la API', icon: 'ph-key', href: apiKeys() },
+    { label: 'Estadísticas', icon: 'ph-chart-bar', href: stats() },
 ];
 </script>
 
