@@ -316,9 +316,11 @@ class DollarTest extends TestCase
     public function test_the_record_command_runs_every_hour()
     {
         $event = collect(app(Schedule::class)->events())
-            ->first(fn ($event) => str_contains((string) $event->command, 'dollar:record'));
+            ->first(fn ($event) => $event->description === 'dollar:record');
 
         $this->assertNotNull($event);
         $this->assertSame('0 * * * *', $event->expression);
+        // En el mismo proceso: lanzar otro PHP lo rechaza a veces el hosting.
+        $this->assertNull($event->command);
     }
 }
